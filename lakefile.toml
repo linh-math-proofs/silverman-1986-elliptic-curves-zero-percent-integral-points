@@ -1,0 +1,101 @@
+name = "proof_ws"
+version = "0.1.0"
+defaultTargets = ["AlpogeBridge", "Basic", "CoreCount", "Deep", "DeepCount", "Descent", "DivisorBound", "DivisorLocus", "HeightCap", "LatticeReduction", "MidCount", "Prelims", "ProjLineHeight", "QuarticAlgebra", "QuotientBound", "RealNormalForm", "Reduction", "SharpMordellDefs", "ShellLarge", "ShellSmall", "Solution"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "AlpogeBridge"
+roots = ["AlpogeBridge"]
+
+[[lean_lib]]
+name = "Basic"
+roots = ["Basic"]
+
+[[lean_lib]]
+name = "CoreCount"
+roots = ["CoreCount"]
+
+[[lean_lib]]
+name = "Deep"
+roots = ["Deep"]
+
+[[lean_lib]]
+name = "DeepCount"
+roots = ["DeepCount"]
+
+[[lean_lib]]
+name = "Descent"
+roots = ["Descent"]
+
+[[lean_lib]]
+name = "DivisorBound"
+roots = ["DivisorBound"]
+
+[[lean_lib]]
+name = "DivisorLocus"
+roots = ["DivisorLocus"]
+
+[[lean_lib]]
+name = "HeightCap"
+roots = ["HeightCap"]
+
+[[lean_lib]]
+name = "LatticeReduction"
+roots = ["LatticeReduction"]
+
+[[lean_lib]]
+name = "MidCount"
+roots = ["MidCount"]
+
+[[lean_lib]]
+name = "Prelims"
+roots = ["Prelims"]
+
+[[lean_lib]]
+name = "ProjLineHeight"
+roots = ["ProjLineHeight"]
+
+[[lean_lib]]
+name = "QuarticAlgebra"
+roots = ["QuarticAlgebra"]
+
+[[lean_lib]]
+name = "QuotientBound"
+roots = ["QuotientBound"]
+
+[[lean_lib]]
+name = "RealNormalForm"
+roots = ["RealNormalForm"]
+
+[[lean_lib]]
+name = "Reduction"
+roots = ["Reduction"]
+
+[[lean_lib]]
+name = "SharpMordellDefs"
+roots = ["SharpMordellDefs"]
+
+[[lean_lib]]
+name = "ShellLarge"
+roots = ["ShellLarge"]
+
+[[lean_lib]]
+name = "ShellSmall"
+roots = ["ShellSmall"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
