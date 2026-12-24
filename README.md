@@ -1,5 +1,7 @@
 # Elliptic curves of bounded height with an integral point: a three-term asymptotic with period constants
 
+[![Palomar Mechanical Preflight](https://github.com/linh-math-proofs/silverman-1986-elliptic-curves-zero-percent-integral-points/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/linh-math-proofs/silverman-1986-elliptic-curves-zero-percent-integral-points/actions/workflows/palomar-preflight.yml)
+
 **Author:** Linh V. H. Le (ORCID: [0009-0009-4743-5806](https://orcid.org/0009-0009-4743-5806))  
 **Zenodo Archive (Concept DOI):** [https://doi.org/10.5281/zenodo.25552531](https://doi.org/10.5281/zenodo.25552531)  
 **Read:** [Overview](OVERVIEW.pdf) · [Research Note](RESEARCH_NOTE.pdf) · [Review Guide](REVIEW_GUIDE.md)
@@ -10,7 +12,7 @@
 
 **Download:** [Overview PDF](https://github.com/linh-math-proofs/silverman-1986-elliptic-curves-zero-percent-integral-points/raw/main/OVERVIEW.pdf) · [Research Note PDF](https://github.com/linh-math-proofs/silverman-1986-elliptic-curves-zero-percent-integral-points/raw/main/RESEARCH_NOTE.pdf) · [Preview PDFs on Zenodo](https://doi.org/10.5281/zenodo.25552531)
 
-Silverman's 1986 textbook records the expectation that almost no elliptic curve y^2 = x^3 + Ax + B over Q has an integral point. Order the 4X^{5/6} + O(X^{1/2}) curves with |A| ≤ X^{1/3} and |B| ≤ X^{1/2} by height. Assuming a sharp height inequality of Alpöge for the roots of integral quartics, we prove that the number of these curves with an integral point is c_Silv X^{3/4} − c_2^* X^{2/3} log X + c_3^* X^{2/3} + O(X^{2/3 − 1/432}). Here c_Silv is half the integral of the real period over (a, b) ∈ [−1, 1]^2, c_2^* > 0 is a multiple of the mean square of the real period, and c_3^* is a closed-form constant involving a logarithmic energy of real points. The main term is the first moment of small integral points. The second and third terms come from pairs of points and from collinear triples, counted through a chord parametrization and an exponential-sum bound near the diagonal. Curves whose integral points are all large are handled by 2-descent and a skewed reduction of binary quartic forms.
+Silverman's 1986 textbook records the expectation that almost no elliptic curve y^2 = x^3 + Ax + B over Q has an integral point. Order the 4X^{5/6} + O(X^{1/2}) curves with |A| ≤ X^{1/3} and |B| ≤ X^{1/2} by height. Assuming a sharp height inequality of Alpöge for the roots of integral quartics, we prove that the number of these curves with an integral point is c_Silv X^{3/4} − c_2^* X^{2/3} log X + c_3^* X^{2/3} + O(X^{2/3 − 1/432}). Here c_Silv is half the integral of the real period over (a, b) ∈ [−1, 1]^2, c_2^* > 0 is a multiple of the mean square of the real period, and c_3^* is given by an explicit integral formula involving a logarithmic energy of real points. The main term is the first moment of small integral points. The second and third terms come from pairs of points and from collinear triples, counted through a chord parametrization and an exponential-sum bound near the diagonal. Curves whose integral points are all large are handled by 2-descent and a skewed reduction of binary quartic forms.
 
 - **Axioms.** Depends on Lean's standard axioms plus declared external axioms: `Alpoge.SharpMordellConjecture.statement`. There is no `sorry`, no `native_decide`, and no custom axiom in any proof module (`Defs.lean`, `Solution.lean`, and helper modules); `Challenge.lean` holds `sorry` stubs by design as the challenge specification.
 - **Versions.** Lean `v4.36.0` (`leanprover/lean4:v4.36.0`) and Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
@@ -52,6 +54,7 @@ See [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md) for the verbatim specification, module 
 | Lean kernel & Comparator | PASS — verified with `lake build`, `leanchecker`, and `lake comparator --paranoid` (`0` `sorry` in proof modules; axioms: `Alpoge.SharpMordellConjecture.statement`). |
 | Static anti-cheating scan | PASS (`files=22 violations=0`) — comment-stripped scan for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, and metaprogramming (`Challenge.lean` target stubs exempt from `sorry` only). |
 | Frozen specification digests | `Challenge.lean` `e0b472a284602410…` (full SHA-256 in [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md)). |
+| GitHub Actions preflight | [`.github/workflows/palomar-preflight.yml`](.github/workflows/palomar-preflight.yml) runs Palomar Mechanical Preflight on `main`. |
 
 ## How to verify
 

@@ -57,7 +57,7 @@
 \begin{abstract}
 Silverman's 1986 textbook records the expectation that almost no elliptic curve $y^2 = x^3 + Ax + B$ over $\Q$ has an integral point. Among the $4X^{5/6} + O(X^{1/2})$ curves with $\abs{A} \le X^{1/3}$ and $\abs{B} \le X^{1/2}$, and assuming a sharp height inequality of Alpöge for the roots of integral quartics, we prove that the number with an integral point is
 $\cS X^{3/4} - c_2^*X^{2/3}\log X + c_3^*X^{2/3} + O(X^{2/3 - 1/432})$.
-Here $\cS$ is half the integral of the real period over $(a,b) \in [-1,1]^2$, $c_2^* > 0$ is a multiple of the mean square of the real period, and $c_3^*$ is a closed-form constant involving a logarithmic energy of real points. The lower terms come from pairs and collinear triples of small points, counted by a chord parametrization and an exponential-sum bound near the diagonal; large points are handled by $2$-descent and skewed reduction of binary quartic forms.
+Here $\cS$ is half the integral of the real period over $(a,b) \in [-1,1]^2$, $c_2^* > 0$ is a multiple of the mean square of the real period, and $c_3^*$ is given by an explicit integral formula involving a logarithmic energy of real points. The lower terms come from pairs and collinear triples of small points, counted by a chord parametrization and an exponential-sum bound near the diagonal; large points are handled by $2$-descent and skewed reduction of binary quartic forms.
 \end{abstract}
 
 \maketitle
@@ -603,7 +603,7 @@ Every term carries $R$-exponent at most $31/8$, $X$-exponent at most $31/48$, an
 
 \section{The descent for large points}\label{sec:deep}
 
-For a curve all of whose integral points have $\abs x > X^{1/2}$, we take an integral point $(x_*,y_*)$ with $\abs{x_*}$ least. Unlike the point of least canonical height used in \cite{Le26}, this needs neither Siegel's nor the Nagell--Lutz theorem. The price is the divisor locus
+For a curve all of whose integral points have $\abs x > X^{1/2}$, we take an integral point $(x_*,y_*)$ with $\abs{x_*}$ least. Unlike the point of least canonical height used in \cite{Le26}, this needs neither Siegel's nor the Nagell--Lutz theorem. The skewed reduction, quotient-form, and divisor-count framework in this section (Propositions~\ref{prop:reduce}--\ref{prop:deep} and Lemma~\ref{lem:quot}) is adapted from our companion paper~\cite{Le26}. The price is the divisor locus
 \[
   \cD(X) := \{(A,B) \in \cE(X) : 3Au^2 + 9Bu = A^2 \text{ for some } u \in \Z \setminus \{0\}\},
 \]
