@@ -1,10 +1,11 @@
 # Elliptic curves of bounded height with an integral point: a three-term asymptotic with period constants
 
-[![Palomar Mechanical Preflight](https://github.com/linh-math-proofs/silverman-1986-elliptic-curves-zero-percent-integral-points/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/linh-math-proofs/silverman-1986-elliptic-curves-zero-percent-integral-points/actions/workflows/palomar-preflight.yml)
+[![Palomar Verified (PALOMAR-2026-12-24-000253)](https://img.shields.io/badge/Palomar-Verified-2ea44f)](https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000253&version=1) [![Palomar Mechanical Preflight](https://github.com/linh-math-proofs/silverman-1986-elliptic-curves-zero-percent-integral-points/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/linh-math-proofs/silverman-1986-elliptic-curves-zero-percent-integral-points/actions/workflows/palomar-preflight.yml)
 
 **Author:** Linh V. H. Le (ORCID: [0009-0009-4743-5806](https://orcid.org/0009-0009-4743-5806))  
+**Palomar Registry (Lean-verified):** [PALOMAR-2026-12-24-000253](https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000253&version=1)  
 **Zenodo Archive (Concept DOI):** [https://doi.org/10.5281/zenodo.25552531](https://doi.org/10.5281/zenodo.25552531)  
-**Read:** [Overview](OVERVIEW.pdf) · [Research Note](RESEARCH_NOTE.pdf) · [Review Guide](REVIEW_GUIDE.md)
+**Read:** [Overview](OVERVIEW.pdf) · [Research Note](RESEARCH_NOTE.pdf) · [Review Guide](REVIEW_GUIDE.md) · [Palomar Registry](https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000253&version=1)
 
 ## Quick Idea (Overview)
 
@@ -14,13 +15,14 @@
 
 Silverman's 1986 textbook records the expectation that almost no elliptic curve y^2 = x^3 + Ax + B over Q has an integral point. Order the 4X^{5/6} + O(X^{1/2}) curves with |A| ≤ X^{1/3} and |B| ≤ X^{1/2} by height, and let E_int(X) be the set of those with an integral point. Lean verifies (SilvermanElliptic.main_target) finiteness and a conditional uniform upper bound: assuming the explicit hypothesis SharpMordellLineHeight, which restates the line-height component of the sharp height bound of Alpöge et al. (2026), there is an absolute C > 0 such that for every real X ≥ 1 the set E_int(X) is finite and #E_int(X) ≤ C X^{3/4}. This is a uniform form of the upper bound in Theorem D of the author's earlier note (Zenodo 10.5281/zenodo.25541027). The accompanying prose manuscript (RESEARCH_NOTE.pdf), not formalized in Lean, proves under the degree-4 case of that height bound over Q (Hypothesis H) the three-term expansion #E_int(X) = c_Silv X^{3/4} − c_2* X^{2/3} log X + c_3* X^{2/3} + O(X^{2/3 − 1/432}). In the manuscript, the period constant c_Silv is half the integral of the real period over (a, b) ∈ [−1, 1]^2, c_2* > 0 is a multiple of the mean square of the real period, and c_3* is given by an explicit integral formula involving a logarithmic energy of real points; the main term is the first moment of small integral points, the second and third terms come from pairs of points and from collinear triples, and curves whose integral points are all large are handled by 2-descent and a skewed reduction of binary quartic forms.
 
+- **Conditional.** `SilvermanElliptic.main_target` takes one explicit `Prop` hypothesis ([`SharpMordell.SharpMordellLineHeight`](Challenge.lean#L179)) defined in [`Challenge.lean`](Challenge.lean), assumed rather than proved (see [Trust base](#trust-base)).
 - **Axioms.** Every verified theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). There is no `sorry`, no `native_decide`, and no custom axiom in any proof module (`Defs.lean`, `Solution.lean`, and helper modules); `Challenge.lean` holds `sorry` stubs by design as the challenge specification.
 - **Versions.** Lean `v4.36.0` (`leanprover/lean4:v4.36.0`) and Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 - **Size.** 21 Lean modules (9,549 lines total), including the 195-line standalone specification [`Challenge.lean`](Challenge.lean).
 
 ## What is proved
 
-The formal statement is fixed in [`Challenge.lean`](Challenge.lean) (195 lines, SHA-256 `ae05bd69fc2e7b17…`), which imports only Mathlib and contains the definitions, sanity anchors, and target theorem statement(s). What a human reviewer must check is only `Challenge.lean` and the Mathlib definitions it uses; Lean's kernel checks everything else.
+The formal statement is fixed in [`Challenge.lean`](Challenge.lean) (195 lines, SHA-256 `ae05bd69fc2e7b17…`), which imports only Mathlib and contains the definitions, sanity anchors, and target theorem statement(s). What a human reviewer must check is only `Challenge.lean` and the Mathlib definitions it uses; Lean's kernel checks the proof modules. The checked theorem is an implication: `SilvermanElliptic.main_target` takes the explicit hypothesis [`SharpMordell.SharpMordellLineHeight`](Challenge.lean#L179) as a `Prop` argument, and Lean's kernel checks only that it implies the conclusion. Reading it as an unconditional result additionally requires establishing, as a mathematical obligation outside Lean, that this exact Lean formulation is true (for example, that it follows from the cited published theorem it restates); Lean, Comparator, and the anti-cheating scan do not check this.
 
 | declaration | role | module |
 |---|---|---|
@@ -53,6 +55,7 @@ See [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md) for the verbatim specification, module 
 
 | check | result |
 |---|---|
+| Palomar Registry | VERIFIED — independently re-checked and registered as [`PALOMAR-2026-12-24-000253`](https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000253&version=1). |
 | Lean kernel & Comparator | PASS — verified with `lake build`, `leanchecker`, and `lake comparator --paranoid` (`0` `sorry` in proof modules; axioms: `propext`, `Quot.sound`, `Classical.choice`). |
 | Static anti-cheating scan | PASS (`files=21 violations=0`) — comment-stripped scan for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, and metaprogramming (`Challenge.lean` target stubs exempt from `sorry` only). |
 | Frozen specification digests | `Challenge.lean` `ae05bd69fc2e7b17…` (full SHA-256 in [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md)). |
@@ -93,9 +96,12 @@ lake comparator --paranoid   # independent kernel & spec-equivalence check (Linu
 You trust:
 - the Lean `v4.36.0` kernel;
 - Mathlib (`fc4f59e577fe`) and its pinned dependencies in `lake-manifest.json`;
-- [`Challenge.lean`](Challenge.lean) (or the top-level theorem statements) and the Mathlib definitions it uses.
+- [`Challenge.lean`](Challenge.lean) (or the top-level theorem statements) and the Mathlib definitions it uses;
+- for an unconditional reading only: the truth of the explicit hypothesis [`SharpMordell.SharpMordellLineHeight`](Challenge.lean#L179) as formulated in [`Challenge.lean`](Challenge.lean).
 
 All proof modules are compiled from source and checked by Lean's kernel.
+
+**Conditional result.** The checked theorem is an implication: `SilvermanElliptic.main_target` takes the explicit hypothesis [`SharpMordell.SharpMordellLineHeight`](Challenge.lean#L179) as a `Prop` argument, and Lean's kernel checks only that it implies the conclusion. Reading it as an unconditional result additionally requires establishing, as a mathematical obligation outside Lean, that this exact Lean formulation is true (for example, that it follows from the cited published theorem it restates); Lean, Comparator, and the anti-cheating scan do not check this.
 
 ## Notes
 
