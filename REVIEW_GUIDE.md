@@ -11,13 +11,13 @@ A single standalone specification file, [`Challenge.lean`](Challenge.lean), fixe
 
 | file | lines | SHA-256 |
 |---|---:|---|
-| [`Challenge.lean`](Challenge.lean) | 52 | `e0b472a284602410c061be4a0667124f5135962e3067eff71ca0f2cee9576f63` |
+| [`Challenge.lean`](Challenge.lean) | 195 | `ae05bd69fc2e7b174bfda89b1bc68e89b98d6c68bf08745529c8ee59e15c9446` |
 | [`comparator.json`](comparator.json) | 6 | `68172b6a3efc4c064fe4b901b93836feb33f0dc00977d2855662f18e06a686da` |
 
 **Comparator verification contract (`comparator.json`):**
 
 - **Target theorem(s):** `SilvermanElliptic.main_target`
-- **Permitted axioms:** `Alpoge.SharpMordellConjecture.statement`
+- **Permitted axioms:** `propext, Quot.sound, Classical.choice`
 
 ### Verbatim `Challenge.lean`
 
@@ -26,6 +26,21 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Set.Card
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
+public import Mathlib.NumberTheory.NumberField.Discriminant.Defs
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.Order.Filter.AtTopBot.Basic
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Computability.Ackermann
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
+public import Mathlib.AlgebraicGeometry.FunctionField
+public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.AlgebraicGeometry.Morphisms.Etale
+public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.AlgebraicGeometry.Geometrically.Integral
 
 @[expose] public section
 
@@ -36,10 +51,16 @@ forms having bounded invariants, and the boundedness of the average rank of elli
 `arXiv:1006.1002`, where elliptic curves over `ℚ` are the short Weierstrass models
 `E_{A,B} : y² = x³ + A x + B` with `(A, B) ∈ ℤ²`, `4A³ + 27B² ≠ 0`, ordered by naive height
 `H(E_{A,B}) = max(4|A|³, 27B²)`; here we use the box `|A| ≤ X^{1/3}`, `|B| ≤ X^{1/2}` exactly as in
-the problem specification): there is an absolute constant `C > 0` such that for every real
-`X ≥ 1`, the number of pairs `(A, B)` in the box whose curve `E_{A,B}` has an integral point is at
-most `C · X^{3/4}`.  Since the box contains `4 X^{5/6} + O(X^{1/2})` curves, this says `0%` of
-curves have an integral point, with power saving `X^{-1/12}`.
+the problem specification): assuming the sharp Mordell line-height bound
+`SharpMordell.SharpMordellLineHeight` (the `LineHeightWith` component of the sharp Mordell height
+theorem of Alpöge, Anonymous & Claude (2026)), there is an absolute constant `C > 0` such that for
+every real `X ≥ 1`, the number of pairs `(A, B)` in the box whose curve `E_{A,B}` has an integral
+point is at most `C · X^{3/4}`.  Since the box contains `4 X^{5/6} + O(X^{1/2})` curves, this says
+`0%` of curves have an integral point, with power saving `X^{-1/12}`.
+
+This file is fully standalone with zero custom axioms: the external sharp Mordell line-height
+hypothesis from Alpöge, Anonymous & Claude (2026) is stated explicitly in `SilvermanElliptic.SharpMordell`
+and passed as the argument `hAl : SharpMordell.SharpMordellLineHeight` to `main_target`.
 
 Notation dictionary:
 * `curvesUpTo X = 𝓔(X) = {(A, B) ∈ ℤ² : 4A³ + 27B² ≠ 0, |A| ≤ X^{1/3}, |B| ≤ X^{1/2}}`.
@@ -65,9 +86,131 @@ def curvesUpTo (X : ℝ) : Set (ℤ × ℤ) :=
 def integralCurvesUpTo (X : ℝ) : Set (ℤ × ℤ) :=
   {p | p ∈ curvesUpTo X ∧ HasIntegralPoint p.1 p.2}
 
-/-- Silverman's conjecture with power saving: there is an absolute constant `C > 0` such that for
-all real `X ≥ 1`, `𝓔_int(X)` is finite and `#𝓔_int(X) ≤ C · X^{3/4}`. -/
-theorem main_target :
+namespace SharpMordell
+
+open CategoryTheory AlgebraicGeometry Module NumberField IsDedekindDomain Polynomial
+  IntermediateField
+
+/-- Alpöge's `MilnorWood.diffHeight`: the logarithmic height of the vector of all pairwise
+differences `y_i - y_j`. -/
+noncomputable def diffHeight {F : Type} [instF : Field F] [instNF : NumberField F] {d : ℕ}
+    (y : Fin d → F) : ℝ :=
+  Height.logHeight fun p : Fin d × Fin d => y p.1 - y p.2
+
+/-- Alpöge's `SmoothCurve.constants`: the structure map `R → K(X)` into the function field. -/
+noncomputable def constants {R : Type} [instR : CommRing R] {X : Scheme.{0}} [instX : IsIntegral X]
+    (t : X ⟶ Spec (.of R)) : R →+* X.functionField :=
+  ((Scheme.ΓSpecIso (.of R)).inv ≫ t.appTop ≫ X.presheaf.germ ⊤ (genericPoint X) trivial).hom
+
+/-- Alpöge's `SmoothCurve.localRing`: the image of the stalk at `x` in the function field. -/
+noncomputable def localRing {X : Scheme.{0}} [instX : IsIntegral X] (x : X) :
+    Subring X.functionField :=
+  (algebraMap (X.presheaf.stalk x) X.functionField).range
+
+/-- Alpöge's `SmoothCurve F`: a smooth proper geometrically integral curve over `F`. -/
+structure SmoothCurve (F : Type) [instF : Field F] : Type 1 where
+  /-- The underlying scheme. -/
+  X : Scheme.{0}
+  /-- The structure morphism. -/
+  hom : X ⟶ Spec (.of F)
+  /-- Smooth of relative dimension `1`. -/
+  [smooth : SmoothOfRelativeDimension 1 hom]
+  /-- Proper. -/
+  [proper : IsProper hom]
+  /-- Geometrically integral. -/
+  [integral : GeometricallyIntegral hom]
+
+/-- A smooth curve over a field is an integral scheme (Alpöge's `IsIntegral C.X` instance). -/
+theorem SmoothCurve.isIntegral {F : Type} [instF : Field F] (C : SmoothCurve F) :
+    IsIntegral C.X :=
+  haveI := C.integral
+  GeometricallyIntegral.isIntegral_of_subsingleton C.hom
+
+/-- Alpöge's `SmoothCurve.field`: the function field of the curve. -/
+abbrev SmoothCurve.field {F : Type} [instF : Field F] (C : SmoothCurve F) : Type :=
+  haveI := C.isIntegral
+  C.X.functionField
+
+/-- Alpöge's `SmoothCurve.Point`: an `F`-rational point (section of the structure map). -/
+def SmoothCurve.Point {F : Type} [instF : Field F] (C : SmoothCurve F) : Type :=
+  {x : Spec (.of F) ⟶ C.X // x ≫ C.hom = 𝟙 _}
+
+/-- Alpöge's `Point.centre`: the scheme point underlying a rational point. -/
+noncomputable def SmoothCurve.Point.centre {F : Type} [instF : Field F] {C : SmoothCurve F}
+    (x : C.Point) : C.X :=
+  x.1 (IsLocalRing.closedPoint F)
+
+/-- Alpöge's `VanishesAt x f`: the rational function `f` vanishes at `x`. -/
+def VanishesAt {X : Scheme.{0}} [instX : IsIntegral X] (x : X) (f : X.functionField) : Prop :=
+  ∃ a ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk x), algebraMap _ X.functionField a = f
+
+/-- Alpöge's `HasEtaleReduction C T O`: `C` has a smooth proper model over `O` in which the
+closure of `T` is étale over `O`. -/
+def HasEtaleReduction {F : Type} [instF : Field F] (C : SmoothCurve F) (T : Set C.X)
+    (O : ValuationSubring F) : Prop :=
+  ∃ (𝒳 Z : Scheme.{0}) (t : 𝒳 ⟶ Spec (.of O)) (i : C.X ⟶ 𝒳) (z : Z ⟶ 𝒳), Smooth t ∧ IsProper t ∧
+    IsPullback i C.hom t (Spec.map (CommRingCat.ofHom O.subtype)) ∧ IsClosedImmersion z ∧
+      Etale (z ≫ t) ∧ i ⁻¹' Set.range z = T
+
+/-- Alpöge's `Pair F`: a curve with a rational point `x` and a finite set `Δ` of closed points
+not containing `x`. -/
+structure Pair (F : Type) [instF : Field F] : Type 1 where
+  /-- The curve. -/
+  C : SmoothCurve F
+  /-- The marked rational point. -/
+  x : C.Point
+  /-- The finite set of closed points. -/
+  Δ : Finset C.X
+  /-- Points of `Δ` are closed. -/
+  closed : ∀ y ∈ Δ, IsClosed {y}
+  /-- `x` is not in `Δ`. -/
+  off : x.centre ∉ Δ
+
+/-- Alpöge's `Pair.IsGoodAt O`: étale reduction of `{x} ∪ Δ` at `O`. -/
+def Pair.IsGoodAt {F : Type} [instF : Field F] (P : Pair F) (O : ValuationSubring F) : Prop :=
+  HasEtaleReduction P.C (insert P.x.centre P.Δ) O
+
+/-- Alpöge's `Pair.IsPolynomial u f`: `u` is a coordinate with pole at `x` and `Δ` is cut out
+by the monic polynomial `f` in `u`. -/
+def Pair.IsPolynomial {F : Type} [instF : Field F] (P : Pair F) (u : P.C.field) (f : F[X]) :
+    Prop :=
+  haveI := P.C.isIntegral
+  letI : Algebra F P.C.field := (constants P.C.hom).toAlgebra
+  F⟮u⟯ = ⊤ ∧ u ∉ localRing P.x.centre ∧ f.Monic ∧
+    ∀ p : F[X], f ∣ p ↔ ∀ y ∈ P.Δ, VanishesAt y (aeval u p)
+
+/-- Alpöge's `Pair.IsGoodOutside S`: good étale reduction at every prime outside `S`. -/
+def Pair.IsGoodOutside {F : Type} [instF : Field F] [instNF : NumberField F] (P : Pair F)
+    (S : Finset (HeightOneSpectrum (𝓞 F))) : Prop :=
+  ∀ l ∉ S, P.IsGoodAt (l.valuation F).valuationSubring
+
+/-- Alpöge's `bound S a b B = a ∑_{l ∈ S} log N(l) + b log |disc F| + B`. -/
+noncomputable def bound {F : Type} [instF : Field F] [instNF : NumberField F]
+    (S : Finset (HeightOneSpectrum (𝓞 F))) (a b B : ℝ) : ℝ :=
+  a * ∑ l ∈ S, Real.log (Ideal.absNorm l.asIdeal) + b * Real.log |(discr F : ℝ)| + B
+
+/-- Alpöge's `LineHeightWith n r a b B` (verbatim). -/
+def LineHeightWith (n r : ℕ) (a b B : ℝ) : Prop :=
+  ∀ (F E : Type) [instF : Field F] [instNF : NumberField F] [instE : Field E]
+    [instNE : NumberField E] [instA : Algebra F E] (P : Pair F) u f (α : Fin n → E) S,
+    finrank ℚ F ≤ r → P.IsPolynomial u f →
+      f.map (algebraMap F E) = ∏ i, (Polynomial.X - C (α i)) → P.IsGoodOutside S →
+        diffHeight α / finrank F E ≤ bound S a b B
+
+/-- The `LineHeightWith` component of Alpöge, Anonymous & Claude (2026)
+(`Alpoge.SharpMordellConjecture.statement`, first conjunct of `HeightAckermannBounds`,
+with constants `1 + 1/(s+1)` and `ack 16 (s + 5)`). -/
+def SharpMordellLineHeight : Prop :=
+  ∀ s : ℕ, ∀ n ≤ s,
+    LineHeightWith n s (1 + 1 / (s + 1)) (1 + 1 / (s + 1)) (ack 16 (s + 5))
+
+end SharpMordell
+
+/-- Silverman's conjecture with power saving, conditional on the explicit `LineHeightWith`
+component of the sharp Mordell height theorem of Alpöge, Anonymous & Claude (2026):
+given `hAl : SharpMordell.SharpMordellLineHeight`, there is an absolute constant `C > 0` such that
+for all real `X ≥ 1`, `𝓔_int(X)` is finite and `#𝓔_int(X) ≤ C · X^{3/4}`. -/
+theorem main_target (hAl : SharpMordell.SharpMordellLineHeight) :
     ∃ C : ℝ, 0 < C ∧ ∀ X : ℝ, 1 ≤ X →
       (integralCurvesUpTo X).Finite ∧
         ((integralCurvesUpTo X).ncard : ℝ) ≤ C * X ^ ((3 : ℝ) / 4) := by
@@ -91,7 +234,7 @@ end SilvermanElliptic
 | `SilvermanElliptic.deepGeneric_count` | O(X^{3/4}) bound for deepCurves \ divisorCurves (weaker than Proposition 7.5's O_ε(X^{5/8+ε}); proved via O(X^{7/10}) shell bounds) |
 | `SilvermanElliptic.SharpMordell.sharpMordellLineHeight_of_alpoge` | Hypothesis H (derived from Alpoge.SharpMordellConjecture.statement) |
 
-- **Formalized scope:** Lean proves: there is C > 0 such that for all real X ≥ 1 the set E_int(X) is finite and #E_int(X) ≤ C·X^{3/4}, assuming Alpoge.SharpMordellConjecture.statement. This is the uniform bound stated at the end of Theorem 1.1. The three-term asymptotic is not formalized.
+- **Formalized scope:** Lean proves: there is C > 0 such that for all real X ≥ 1 the set E_int(X) is finite and #E_int(X) ≤ C·X^{3/4}, taking Alpöge's sharp height bound (SharpMordellLineHeight) as an explicit hypothesis in Challenge.lean (standard 3 axioms only, zero custom axioms). This is the uniform bound stated at the end of Theorem 1.1. The three-term asymptotic is not formalized.
 - **Mechanization boundary:** Mechanized: the uniform bound #E_int(X) ≤ C X^{3/4} for all X ≥ 1, conditional on Alpoge.SharpMordellConjecture.statement (Alpöge, Anonymous and Claude, Formal proofs of 41 statements, https://alpo.ge/), checked with a Lean comparator allowing only the standard axioms propext, Quot.sound, Classical.choice plus that statement. Prose only: the exact three-term asymptotic #E_int(X) = c_Silv X^{3/4} − c_2^* X^{2/3} log X + c_3^* X^{2/3} + O(X^{2/3−1/432}), the constants c_Silv, c_2^*, c_3^*, the density expansion, and the sharper deep-tail bound O_ε(X^{5/8+ε}). Imported results: Hypothesis H (Alpöge et al. 2026), Landau's inequality, standard divisor and exponential-sum lemmas (Fejér kernel, Kusmin–Landau, van der Corput).
 - **Statement divergences from source paper:** Lean formalizes only the uniform bound #E_int(X) ≤ C X^{3/4}. It bounds the range x ≤ X^{1/2} by direct crude counts (core x ≤ 2X^{1/6} and intermediate 2X^{1/6} < x ≤ X^{1/2}) instead of the first-moment evaluation (Proposition 3.2), and it does not formalize the deficit reduction, pinch-window bound, pair and collinear-triple asymptotics, inclusion–exclusion bridge or non-collinear triple bound (Sections 4–6), so none of the constants c_Silv, c_2^*, c_3^* is formalized. For the deep tail, Deep.lean proves #(deepCurves X \ divisorCurves X) = O(X^{3/4}) via O(X^{7/10}) shell bounds at s_* = 49, not the paper's sharper O_ε(X^{5/8+ε}) bound of Proposition 7.5. Lean uses only the no-integer-root half of the irreducibility argument. Reduction and shell constants are explicit in Lean (e.g. |a_i| ≤ 400 X^{1/6} s^{2i−4}).
 
@@ -99,13 +242,12 @@ end SilvermanElliptic
 
 Fix β = 1/150, W_1 = X^{1/3+β}, U_0 = 8X^{1/210}·X^{1/6}. (1) The first moment S_+(X;W_1) of integral points with |x| ≤ W_1, y > 0 is evaluated by lattice counting in fibres over x, giving c_Silv X^{3/4} + O(X^{2/3−β/2}). (2) The overcount S_+ − #E_int^{≤W} is monotone in W; its increase from U_0 to W_1 is bounded by pairs with one point beyond U_0, controlled by fibre counts plus, in the pinch window x_1 ≈ x_2 ≈ X^{1/3}, Fejér detection of the chord integrality conditions and a Wronskian-based van der Corput bound, giving X^{13/21+16β/3}. (3) At U_0 an exact inclusion–exclusion inequality sandwiches the overcount between M_+ − M_3^col and the same minus non-collinear triples. M_+ is counted by the chord bijection (x_1,q,g,m_2,m_1) with Möbius/parity weight σ_*(k), lattice-to-area via clipped variation, the Jacobian identity Area = ½X^{1/3}W, and a hyperbola asymptotic for Σσ_*, giving c_2^* X^{2/3} log X + c_{2,0} X^{2/3}. Collinear triples are lattice points in a 4D region whose volume equals c_col by an S_3-invariance of the chord measure on E_{a,b}(R)^2. Non-collinear triples are O(X^{2/3−1/432}) by an ellipse identity and six chord congruences. (4) Abscissae in (W_1, X^{1/2}] are counted crudely. (5) For curves whose points all exceed X^{1/2}, the point of least abscissa gives the irreducible 2-descent quartic (off rational 2-torsion and the divisor locus); a skewed GL_2(Z) reduction gives a form representing 1 at a primitive vector of skewed size U with x ≪ H_0^2 U^4; Hypothesis H caps U ≪ X^{11/24+ε}; and a dyadic count of (form, vector) pairs, using divisors of a_0 x_1^4 − 1 in the large-U regime, gives O(X^{5/8+ε}).
 
-Total Lean source: **22 modules** (**9,444 lines**).
+Total Lean source: **21 modules** (**9,549 lines**).
 
 | module | lines | key declarations / role |
 |---|---:|---|
-| [`AlpogeBridge.lean`](AlpogeBridge.lean) | 40 | AlpogeBridge: the `LineHeightWith` input from Alpöge's sharp Mordell theorem — `sharpMordellLineHeight_of_alpoge` (L21) |
 | [`Basic.lean`](Basic.lean) | 114 | Basic: shared definitions for the `O(X^{3/4})` bound on elliptic curves with an integral point — `HasIntegralPoint` (L28), `curvesUpTo` (L33), `integralCurvesUpTo` (L38), `coreCurves` (L44), `midCurves` (L50), `deepCurves` (L56), +10 more |
-| [`Challenge.lean`](Challenge.lean) | 52 | Silverman's 1986 conjecture: `0%` of elliptic curves ordered by height have an integral point — `HasIntegralPoint` (L31), `curvesUpTo` (L36), `integralCurvesUpTo` (L41), `main_target` (L46) |
+| [`Challenge.lean`](Challenge.lean) | 195 | Silverman's 1986 conjecture: `0%` of elliptic curves ordered by height have an integral point — `HasIntegralPoint` (L52), `curvesUpTo` (L57), `integralCurvesUpTo` (L62), `diffHeight` (L72), `constants` (L77), `localRing` (L82), +15 more |
 | [`CoreCount.lean`](CoreCount.lean) | 283 | CoreCount: curves with an integral point of abscissa `x ≤ 2 X^{1/6}` (core range of — `coreCurves_count` (L166) |
 | [`Deep.lean`](Deep.lean) | 274 | Deep: the generic deep tail `𝓔_int^{> X^{1/2}}(X) \ 𝒟(X)` has `O(X^{3/4})` elements — `deepGeneric_count` (L221) |
 | [`DeepCount.lean`](DeepCount.lean) | 268 | DeepCount: Proposition 6.1 — dyadic decomposition in skewness `s` and skewed size `U_sk` — `deep_count` (L127) |
@@ -124,11 +266,11 @@ Total Lean source: **22 modules** (**9,444 lines**).
 | [`SharpMordellDefs.lean`](SharpMordellDefs.lean) | 152 | SharpMordellDefs: the `LineHeightWith` component of Alpöge's sharp Mordell theorem — `diffHeight` (L40), `constants` (L45), `localRing` (L50), `SmoothCurve` (L55), `SmoothCurve.isIntegral` (L68), `SmoothCurve.field` (L74), +11 more |
 | [`ShellLarge.lean`](ShellLarge.lean) | 641 | ShellLarge: Regime E of Proposition 6.1 — shells with `W ≥ 10⁶ X^{1/6}` (so `q₀ = q₁ = 0` and — `shell_large_count` (L269) |
 | [`ShellSmall.lean`](ShellSmall.lean) | 474 | ShellSmall: Regime A1 of Proposition 6.1 — shells with `U_sk ∈ [W, 2W)`, — `shell_small_count` (L368) |
-| [`Solution.lean`](Solution.lean) | 61 | Solution: `0%` of elliptic curves ordered by height have an integral point — `main_target` (L28) |
+| [`Solution.lean`](Solution.lean) | 63 | Solution: `0%` of elliptic curves ordered by height have an integral point — `main_target` (L31) |
 
 ## 4. Verification checks and anti-cheating scan
 
-- **Static forbidden-token scan:** `files=22 violations=0` (strips Lean comments and string literals, then rejects `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, `csimp`, `skipKernelTC`, `Lean.Elab`, `Lean.Meta`, `IO.`, and `unsafeCast`; `Challenge.lean` target stubs exempt from `sorry` only).
+- **Static forbidden-token scan:** `files=21 violations=0` (strips Lean comments and string literals, then rejects `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, `csimp`, `skipKernelTC`, `Lean.Elab`, `Lean.Meta`, `IO.`, and `unsafeCast`; `Challenge.lean` target stubs exempt from `sorry` only).
 - **Kernel & Comparator replay:** Verified with `lake build`, `leanchecker`, and `lake comparator --paranoid` against `comparator.json`.
 - **CI mechanical preflight:** [`.github/workflows/palomar-preflight.yml`](.github/workflows/palomar-preflight.yml) runs Palomar's independent verification workflow on pushes to `main`.
 - **Pinned Lake packages (`lake-manifest.json`):** `mathlib` (`fc4f59e577`), `plausible` (`054b228ce0`), `LeanSearchClient` (`4fb58e749e`), `importGraph` (`8370c640af`), `proofwidgets` (`2f0f3520da`), `aesop` (`66ff77cf0c`), `Qq` (`ff055a2fcc`), `batteries` (`b4b25a3886`), `Cli` (`50810f72af`)
@@ -142,7 +284,7 @@ Total Lean source: **22 modules** (**9,444 lines**).
 
 **Not trusted:** All proof modules (`Solution.lean` and helper modules) are compiled from source and checked by Lean's kernel.
 
-This formalization uses Lean's standard axioms plus the following explicitly declared external axioms: `Alpoge.SharpMordellConjecture.statement`. There is no `sorry`, no `native_decide`, and no custom axiom in any proof module (`Defs.lean`, `Solution.lean`, and helper modules); `Challenge.lean` uses `sorry` stubs by design as the problem specification.
+Every verified theorem depends only on Lean's three standard axioms: `propext` (propositional extensionality), `Classical.choice` (axiom of choice), and `Quot.sound` (soundness of quotient types). There is no `sorry`, no `native_decide`, and no custom axiom in any proof module (`Defs.lean`, `Solution.lean`, and helper modules); `Challenge.lean` uses `sorry` stubs by design as the problem specification.
 
 To inspect the axioms locally after `lake build`:
 

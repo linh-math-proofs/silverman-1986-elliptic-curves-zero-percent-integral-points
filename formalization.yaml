@@ -28,11 +28,13 @@ sources:
 related_formalizations: []
 
 status:
-  scope: "Lean proves: there is C > 0 such that for all real X ≥ 1 the set E_int(X) is finite and #E_int(X) ≤ C·X^{3/4}, assuming Alpoge.SharpMordellConjecture.statement. This is the uniform bound stated at the end of Theorem 1.1. The three-term asymptotic is not formalized."
+  scope: "Lean proves: there is C > 0 such that for all real X ≥ 1 the set E_int(X) is finite and #E_int(X) ≤ C·X^{3/4}, taking Alpöge's sharp height bound (SharpMordellLineHeight) as an explicit hypothesis in Challenge.lean (standard 3 axioms only, zero custom axioms). This is the uniform bound stated at the end of Theorem 1.1. The three-term asymptotic is not formalized."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
-    - "Alpoge.SharpMordellConjecture.statement"
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
 
 automation:
   methods:

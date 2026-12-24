@@ -1,6 +1,6 @@
 name = "proof_ws"
 version = "0.1.0"
-defaultTargets = ["AlpogeBridge", "Basic", "CoreCount", "Deep", "DeepCount", "Descent", "DivisorBound", "DivisorLocus", "HeightCap", "LatticeReduction", "MidCount", "Prelims", "ProjLineHeight", "QuarticAlgebra", "QuotientBound", "RealNormalForm", "Reduction", "SharpMordellDefs", "ShellLarge", "ShellSmall", "Solution"]
+defaultTargets = ["Basic", "CoreCount", "Deep", "DeepCount", "Descent", "DivisorBound", "DivisorLocus", "HeightCap", "LatticeReduction", "MidCount", "Prelims", "ProjLineHeight", "QuarticAlgebra", "QuotientBound", "RealNormalForm", "Reduction", "SharpMordellDefs", "ShellLarge", "ShellSmall", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -11,10 +11,6 @@ relaxedAutoImplicit = false
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.36.0"
-
-[[lean_lib]]
-name = "AlpogeBridge"
-roots = ["AlpogeBridge"]
 
 [[lean_lib]]
 name = "Basic"

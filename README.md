@@ -14,13 +14,13 @@
 
 Silverman's 1986 textbook records the expectation that almost no elliptic curve y^2 = x^3 + Ax + B over Q has an integral point. Order the 4X^{5/6} + O(X^{1/2}) curves with |A| ≤ X^{1/3} and |B| ≤ X^{1/2} by height. Assuming a sharp height inequality of Alpöge for the roots of integral quartics, we prove that the number of these curves with an integral point is c_Silv X^{3/4} − c_2^* X^{2/3} log X + c_3^* X^{2/3} + O(X^{2/3 − 1/432}). Here c_Silv is half the integral of the real period over (a, b) ∈ [−1, 1]^2, c_2^* > 0 is a multiple of the mean square of the real period, and c_3^* is given by an explicit integral formula involving a logarithmic energy of real points. The main term is the first moment of small integral points. The second and third terms come from pairs of points and from collinear triples, counted through a chord parametrization and an exponential-sum bound near the diagonal. Curves whose integral points are all large are handled by 2-descent and a skewed reduction of binary quartic forms.
 
-- **Axioms.** Depends on Lean's standard axioms plus declared external axioms: `Alpoge.SharpMordellConjecture.statement`. There is no `sorry`, no `native_decide`, and no custom axiom in any proof module (`Defs.lean`, `Solution.lean`, and helper modules); `Challenge.lean` holds `sorry` stubs by design as the challenge specification.
+- **Axioms.** Every verified theorem depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). There is no `sorry`, no `native_decide`, and no custom axiom in any proof module (`Defs.lean`, `Solution.lean`, and helper modules); `Challenge.lean` holds `sorry` stubs by design as the challenge specification.
 - **Versions.** Lean `v4.36.0` (`leanprover/lean4:v4.36.0`) and Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
-- **Size.** 22 Lean modules (9,444 lines total), including the 52-line standalone specification [`Challenge.lean`](Challenge.lean).
+- **Size.** 21 Lean modules (9,549 lines total), including the 195-line standalone specification [`Challenge.lean`](Challenge.lean).
 
 ## What is proved
 
-The formal statement is fixed in [`Challenge.lean`](Challenge.lean) (52 lines, SHA-256 `e0b472a284602410…`), which imports only Mathlib and contains the definitions, sanity anchors, and target theorem statement(s). What a human reviewer must check is only `Challenge.lean` and the Mathlib definitions it uses; Lean's kernel checks everything else.
+The formal statement is fixed in [`Challenge.lean`](Challenge.lean) (195 lines, SHA-256 `ae05bd69fc2e7b17…`), which imports only Mathlib and contains the definitions, sanity anchors, and target theorem statement(s). What a human reviewer must check is only `Challenge.lean` and the Mathlib definitions it uses; Lean's kernel checks everything else.
 
 | declaration | role | module |
 |---|---|---|
@@ -41,7 +41,7 @@ The formal statement is fixed in [`Challenge.lean`](Challenge.lean) (52 lines, S
 | `SilvermanElliptic.deepGeneric_count` | O(X^{3/4}) bound for deepCurves \ divisorCurves (weaker than Proposition 7.5's O_ε(X^{5/8+ε}); proved via O(X^{7/10}) shell bounds) |
 | `SilvermanElliptic.SharpMordell.sharpMordellLineHeight_of_alpoge` | Hypothesis H (derived from Alpoge.SharpMordellConjecture.statement) |
 
-**Scope:** Lean proves: there is C > 0 such that for all real X ≥ 1 the set E_int(X) is finite and #E_int(X) ≤ C·X^{3/4}, assuming Alpoge.SharpMordellConjecture.statement. This is the uniform bound stated at the end of Theorem 1.1. The three-term asymptotic is not formalized.
+**Scope:** Lean proves: there is C > 0 such that for all real X ≥ 1 the set E_int(X) is finite and #E_int(X) ≤ C·X^{3/4}, taking Alpöge's sharp height bound (SharpMordellLineHeight) as an explicit hypothesis in Challenge.lean (standard 3 axioms only, zero custom axioms). This is the uniform bound stated at the end of Theorem 1.1. The three-term asymptotic is not formalized.
 
 **Mechanization boundary:** Mechanized: the uniform bound #E_int(X) ≤ C X^{3/4} for all X ≥ 1, conditional on Alpoge.SharpMordellConjecture.statement (Alpöge, Anonymous and Claude, Formal proofs of 41 statements, https://alpo.ge/), checked with a Lean comparator allowing only the standard axioms propext, Quot.sound, Classical.choice plus that statement. Prose only: the exact three-term asymptotic #E_int(X) = c_Silv X^{3/4} − c_2^* X^{2/3} log X + c_3^* X^{2/3} + O(X^{2/3−1/432}), the constants c_Silv, c_2^*, c_3^*, the density expansion, and the sharper deep-tail bound O_ε(X^{5/8+ε}). Imported results: Hypothesis H (Alpöge et al. 2026), Landau's inequality, standard divisor and exponential-sum lemmas (Fejér kernel, Kusmin–Landau, van der Corput).
 
@@ -51,9 +51,9 @@ See [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md) for the verbatim specification, module 
 
 | check | result |
 |---|---|
-| Lean kernel & Comparator | PASS — verified with `lake build`, `leanchecker`, and `lake comparator --paranoid` (`0` `sorry` in proof modules; axioms: `Alpoge.SharpMordellConjecture.statement`). |
-| Static anti-cheating scan | PASS (`files=22 violations=0`) — comment-stripped scan for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, and metaprogramming (`Challenge.lean` target stubs exempt from `sorry` only). |
-| Frozen specification digests | `Challenge.lean` `e0b472a284602410…` (full SHA-256 in [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md)). |
+| Lean kernel & Comparator | PASS — verified with `lake build`, `leanchecker`, and `lake comparator --paranoid` (`0` `sorry` in proof modules; axioms: `propext`, `Quot.sound`, `Classical.choice`). |
+| Static anti-cheating scan | PASS (`files=21 violations=0`) — comment-stripped scan for `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, and metaprogramming (`Challenge.lean` target stubs exempt from `sorry` only). |
+| Frozen specification digests | `Challenge.lean` `ae05bd69fc2e7b17…` (full SHA-256 in [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md)). |
 | GitHub Actions preflight | [`.github/workflows/palomar-preflight.yml`](.github/workflows/palomar-preflight.yml) runs Palomar Mechanical Preflight on `main`. |
 
 ## How to verify
@@ -79,7 +79,7 @@ lake comparator --paranoid   # independent kernel & spec-equivalence check (Linu
 | [`RESEARCH_NOTE.pdf`](RESEARCH_NOTE.pdf) / [`RESEARCH_NOTE.tex`](RESEARCH_NOTE.tex) | Complete self-contained Research Note (PDF and LaTeX source) |
 | [`Challenge.lean`](Challenge.lean) | **Trusted specification** (standalone problem definitions, sanity anchors, and target theorem) |
 | [`Solution.lean`](Solution.lean) | Top-level Lean 4 proof assembly |
-| [`AlpogeBridge.lean`](AlpogeBridge.lean), [`Basic.lean`](Basic.lean), [`CoreCount.lean`](CoreCount.lean), [`Deep.lean`](Deep.lean), [`DeepCount.lean`](DeepCount.lean), [`Descent.lean`](Descent.lean), +14 more | Supporting Lean 4 proof modules |
+| [`Basic.lean`](Basic.lean), [`CoreCount.lean`](CoreCount.lean), [`Deep.lean`](Deep.lean), [`DeepCount.lean`](DeepCount.lean), [`Descent.lean`](Descent.lean), [`DivisorBound.lean`](DivisorBound.lean), +13 more | Supporting Lean 4 proof modules |
 | [`comparator.json`](comparator.json) | Comparator target declarations and permitted axiom list |
 | [`formalization.yaml`](formalization.yaml) | Machine-readable formalization metadata (Palomar / Mathlib initiative schema v0.4) |
 | `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` | Pinned Lean toolchain and Mathlib dependency versions |
